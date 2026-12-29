@@ -1,5 +1,6 @@
 import * as pj from 'projen';
 import { PACKAGE_NAME } from './core';
+import { LazyTextFile } from './lazy-textfile';
 
 export interface GraphQlApiOptions {
   readonly apiName: string;
@@ -76,8 +77,8 @@ export class GraphQlApi extends pj.Component {
       obj: codegenConfig,
     });
 
-    const constructFile = new pj.TextFile(this.project, `src/generated/graphql.${this.options.apiName.toLowerCase()}-api.generated.ts`);
-    constructFile.addLine(`// ${constructFile.marker}
+    new LazyTextFile(this.project, `src/generated/graphql.${this.options.apiName.toLowerCase()}-api.generated.ts`, {
+      content: (file) => `// ${file.marker}
 /* eslint-disable */
 import { Construct } from 'constructs';
 import { GraphQlApi, GraphQlApiProps } from '${PACKAGE_NAME}/lib/constructs';
@@ -97,7 +98,8 @@ export class ${this.options.apiName}GraphQlApi extends GraphQlApi<Resolvers> {
     });
   }
 
-}`);
+}`,
+    });
 
     new pj.SampleFile(this.project, this.options.definitionFile, {
       contents: `type Query {

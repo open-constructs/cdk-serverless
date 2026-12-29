@@ -20,7 +20,8 @@ export class LazyTextFile extends TextFile {
    * @param options Options
    */
   constructor(scope: IConstruct, filePath: string, options?: LazyTextFileOptions) {
-    super(scope, filePath, options);
+    // TextFile disables the marker by default since projen 0.105
+    super(scope, filePath, { marker: true, ...options });
     this.content = options?.content ?? (() => '');
   }
 
