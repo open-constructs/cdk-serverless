@@ -5,6 +5,7 @@ import { OpenAPI3, OperationObject, PathItemObject } from 'openapi-typescript';
 import * as pj from 'projen';
 import { PACKAGE_NAME } from './core';
 import { LazySampleDir } from './lazy-sampledir';
+import { LazyTextFile } from './lazy-textfile';
 
 export interface RestApiOptions {
   readonly apiName: string;
@@ -81,8 +82,7 @@ export class RestApi extends pj.Component {
       fileGenerator: this.generateSampleHandlerFiles.bind(this),
     });
 
-    const apiFile = new pj.TextFile(this.project, `src/generated/rest.${this.options.apiName.toLowerCase()}-api.generated.ts`);
-    apiFile.addLine(this.createConstructFile(apiFile));
+    new LazyTextFile(this.project, `src/generated/rest.${this.options.apiName.toLowerCase()}-api.generated.ts`, { content: this.createConstructFile.bind(this) });
   }
 
   /**
